@@ -1,0 +1,13 @@
+name = "CL7"
+version = "0.1.0"
+defaultTargets = ["CL7"]
+
+[leanOptions]
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+path = "../paperN/.lake/packages/mathlib"
+
+[[lean_lib]]
+name = "CL7"

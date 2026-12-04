@@ -1,0 +1,23 @@
+import CL7
+#print axioms CL7.Cfg.spread_meet
+#print axioms CL7.Cfg.class_card
+#print axioms CL7.Cfg.star_sum_swap
+#print axioms CL7.Cfg.pointWeight_criterion
+#print axioms CL7.Cfg.n_congruent_mod_eight
+#print axioms CL7.Cfg.star_identity
+#print axioms CL7.Cfg.pattern_identity
+#print axioms CL7.sextic_count
+#print axioms CL7.kernel_dim
+#print axioms CL7.ternary_deg6
+#print axioms CL7.ternary_deg4
+#print axioms CL7.ternary_deg2
+#print axioms CL7.ternary_total
+#print axioms CL7.sum_pow_seven
+#print axioms CL7.sum_pow_six
+#print axioms CL7.fixed_line_congruence
+#print axioms CL7.five_dvd_of_dvd
+#print axioms CL7.type4_excludes
+#print axioms CL7.pgl_order
+#print axioms CL7.prime_dvd_pgl_order
+#print axioms CL7.stabiliser_compl
+#print axioms CL7.stabiliser_trivial_of_prime_free
