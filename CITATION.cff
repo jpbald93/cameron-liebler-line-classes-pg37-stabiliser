@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+title: "Cameron–Liebler line classes in PG(3,7) with parameter 18, 21 or 24 have trivial stabiliser"
+message: "If you use this work, please cite it as below."
+type: software
+authors:
+  - family-names: Bald
+    given-names: Josh
+    email: jpbald93@gmail.com
+    affiliation: "Independent researcher, Ontario, Canada"
+    orcid: "https://orcid.org/0009-0002-1317-6489"
+repository-code: "https://github.com/jpbald93/cameron-liebler-line-classes-pg37-stabiliser"
+version: "1.0.0"
+license: CC-BY-4.0
+date-released: "2026-12-03"
