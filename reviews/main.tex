@@ -1,0 +1,856 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{table}{section}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\PG}{\mathrm{PG}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\st}{\mathrm{star}}
+\newcommand{\pen}{\mathrm{pencil}}
+\newcommand{\ip}[1]{[\,#1\,]}
+
+\title[Cameron--Liebler line classes in $\PG(3,7)$]{Cameron--Liebler line classes in $\PG(3,7)$ with parameter $18$, $21$ or $24$ have trivial stabiliser}
+\author{Josh Bald}
+\date{3 December 2026 (revised). Computer-assisted; supplementary material: \texttt{cl7-supplement.zip}.}
+
+\begin{document}
+\begin{abstract}
+A Cameron--Liebler line class of $\PG(3,q)$ with parameter $x$ is a set of lines that meets every line spread in exactly
+$x$ lines. For $q=7$ the parameters left open by Gavrilyuk and Matkin are $x\in\{18,21,24,25\}$ up to complements, and
+examples are known only for $x=25$. We prove, with computer assistance, that a Cameron--Liebler line class of $\PG(3,7)$
+with parameter $18$, $21$ or $24$ (or $32$, $29$, $26$) has trivial stabiliser in $\PGL(4,7)$, so no such class can be
+found by prescribing an automorphism group. We also show that only the trivial classes admit a collineation of order
+$19$, and that a class fixed by a collineation of order $5$ or $7$ has $x=25$. The proof runs over the conjugacy classes
+of elements of prime order, using exact orbit and point-weight models and, for elements with many fixed lines, a family
+of relaxations derived from local counting identities. The last case, an involution homology for $x=24$, is settled by an
+exact reformulation: modulo $7$ the point counts of a class are the values of a sextic form, so a class fixed by the
+homology is a triple of ternary forms over $\F_7$ whose restrictions to the lines of the axis lie in a table that we
+compute exhaustively.
+\end{abstract}
+\maketitle
+
+%======================================================================
+\section{Introduction}
+
+Let $q$ be a prime power. A set $\cL$ of lines of $\PG(3,q)$ is a \emph{Cameron--Liebler line class} with parameter $x$
+if $|\cL\cap\mathcal S|=x$ for every line spread $\mathcal S$ \cite{CL82,P91}. Equivalently, the characteristic vector
+$\chi_\cL$ lies in the row space of the point--line incidence matrix, and then $|\cL|=x(q^2+q+1)$. Another equivalent
+condition \cite{P91} is that every line $\ell$ meets exactly
+\begin{equation}\label{eq:meet}
+(q+1)x+(q^2-1)\chi_\cL(\ell)
+\end{equation}
+lines of $\cL\setminus\{\ell\}$. The complement of a class with parameter $x$ is a class with parameter $q^2+1-x$, and the
+image of a class under a duality of $\PG(3,q)$ is a class with the same parameter. The classes with $x\in\{0,1,2\}$ and
+their complements are called \emph{trivial}: the empty set, the lines through a point or in a plane, and the union of a
+point-star and a plane-pencil with the point off the plane. In the language of association schemes these are the Boolean
+degree-$1$ functions on the Grassmann graph $J_q(4,2)$; see Ihringer's survey \cite{I24}.
+
+Non-trivial examples exist: the Bruen--Drudge family with $x=(q^2+1)/2$ for odd $q$ \cite{BD99}, further families with
+the same parameter \cite{CP19,GMP18}, families with $x=(q^2-1)/2$ for $q\equiv5,9\pmod{12}$ \cite{DDMR16,FMX15},
+first found by computer \cite{R13}, and $x=(q+1)^2/3$ for $q\equiv2\pmod 3$ \cite{FMRXZ21}. On the non-existence side, Metsch showed that there are none with
+$2<x<q\sqrt[3]{q/2}-\tfrac23q$ \cite{M14}, and Gavrilyuk and Metsch proved the \emph{modular equality}
+\begin{equation}\label{eq:gm}
+\binom{x}{2}+n(n-x)\equiv 0 \pmod{q+1},
+\end{equation}
+where $n$ is the number of lines of $\cL$ through any point, or in any plane \cite{GM14}. The classes are classified for
+$q\le5$: by Drudge for $q=3$ \cite{D99}, by Govaerts and Penttila \cite{GP05} and Gavrilyuk and Mogilnykh \cite{GMo14}
+for $q=4$, and by Gavrilyuk and Matkin \cite{GM18} for $q=5$. For $q=7$, Metsch's bound excludes $3\le x\le5$, and
+\eqref{eq:gm} then leaves $x\in\{8,9,10,13,16,17,18,21,24,25\}$ for $3\le x\le25$ (it excludes $6,7,11,12,14,15,19,20,
+22,23$). Gavrilyuk and Matkin \cite[Section~5]{GM18} excluded $8,9,10,13,16,17$ and called $x=18$ the smallest open case;
+their method could not decide $x=21,24,25$. So the open parameters in $\PG(3,7)$ are
+\[
+x\in\{18,21,24,25\}\quad(\text{and the complements } 32,29,26),
+\]
+and for $x=25$ several examples are known: the Bruen--Drudge class, the classes of Cossidente and Pavese and of
+Gavrilyuk, Matkin and Penttila, and a class found by computer \cite[Remark~3.16]{CP19}.
+
+The known examples have large automorphism groups, and computer searches for new classes typically assume one. We show
+that for the open parameters other than $25$ such an assumption cannot succeed. Since $q=7$ is prime, the collineation group of $\PG(3,7)$ is $\PGL(4,7)$,
+of order $7^6\cdot48\cdot342\cdot2400=2^{10}\cdot3^4\cdot5^2\cdot7^6\cdot19$. A class has a non-trivial stabiliser if and
+only if it is fixed by a collineation of prime order $p\in\{2,3,5,7,19\}$. Whether $\cL$ is fixed by $g$ depends only on
+$\langle g\rangle$, so it suffices to consider one subgroup from each conjugacy class of subgroups of prime order.
+
+\begin{theorem}\label{thm:main}
+Let $\cL$ be a Cameron--Liebler line class of $\PG(3,7)$ with parameter $x\in\{18,21,24\}$ (or $32,29,26$). Then the
+stabiliser of $\cL$ in $\PGL(4,7)$ is trivial.
+\end{theorem}
+
+\begin{theorem}\label{thm:19-7}\leavevmode
+\begin{enumerate}[label=(\arabic*)]
+\item The only Cameron--Liebler line classes of $\PG(3,7)$ fixed by a collineation of order $19$ are the trivial ones.
+\item A non-trivial Cameron--Liebler line class of $\PG(3,7)$ fixed by a collineation $g$ of order $7$ has $x=25$, and $g$
+has Jordan type $(3,1)$.
+\item A non-trivial Cameron--Liebler line class of $\PG(3,7)$ fixed by a collineation of order $5$ has $x=25$.
+\end{enumerate}
+\end{theorem}
+
+Both theorems are computer-assisted. For complements nothing new has to be checked, since a class and its complement
+have the same stabiliser.
+
+Two consequences are worth stating. First, the constructions of Rodgers \cite{R13} and of Feng, Momihara, Rodgers, Xiang
+and Zou \cite{FMRXZ21} take unions of orbits of a cyclic group of order $q^2+q+1$. For $q=7$ this group has order
+$57=3\cdot19$, so by Theorem~\ref{thm:19-7}(1) the construction gives only trivial classes, whatever the parameter.
+Second, the hardest single case is an involution homology for $x=24$ (Section~\ref{sec:last}). Without it, the
+other sections already show that the stabiliser of a class with $x=24$ has order at most~$2$
+(Proposition~\ref{prop:le2}); so the computation of Section~\ref{sec:last} is exactly what is needed to remove the last
+possible symmetry.
+
+Section~\ref{sec:prelim} collects the identities used throughout, a complete point-weight
+formulation and a description of the point counts modulo $7$ by sextic forms. Section~\ref{sec:orbit} handles
+elements of order $5$, $7$ and $19$ with a complete orbit model. Elements of order $2$ and $3$ fix many lines, and
+Section~\ref{sec:relax} describes the relaxations used for them; Sections~\ref{sec:order3} and~\ref{sec:order2} apply
+them. Section~\ref{sec:last} settles the last case, an involution homology for $x=24$, by an exact reformulation in
+terms of three ternary forms over $\F_7$. Section~\ref{sec:valid} discusses what the results rely on. The appendix lists the checks
+against known classes, the independent re-implementations, and computational details. All programs, logs and
+intermediate data are in the supplementary material, which also contains a table linking every claim to the program and
+log that support it.
+
+%======================================================================
+\section{Preliminaries}\label{sec:prelim}
+
+From now on $q=7$, unless said otherwise. $\PG(3,7)$ has $400$ points, $2850$ lines and $400$ planes; each line has $8$
+points and lies in $8$ planes, and each point lies on $57$ lines. For a Cameron--Liebler class $\cL$ with parameter $x$
+we write $\chi=\chi_\cL$, $n_P=|\cL\cap\st(P)|$ for a point $P$ and $m_\pi$ for the number of lines of $\cL$ in a plane
+$\pi$; for $P\in\pi$, $\pen(P,\pi)$ is the set of the $8$ lines of $\pi$ through $P$. We write $\ip{A}$ for the
+indicator of a statement $A$.
+
+\subsection{Identities}\label{sec:identities}
+The following hold for every Cameron--Liebler class of $\PG(3,7)$.
+\begin{enumerate}[label=(I\arabic*)]
+\item\label{I:line} \emph{Line equations.} $\sum_{P\in\ell}n_P=8x+56\chi(\ell)$ and $\sum_{\pi\supset\ell}m_\pi=8x+56\chi(\ell)$
+for every line $\ell$. The first is \eqref{eq:meet} counted through the points of $\ell$; the second is the first for the
+dual class.
+\item\label{I:pencil} \emph{Pencil identity.} $n_P+m_\pi=x+8\,|\cL\cap\pen(P,\pi)|$ for every flag $P\in\pi$
+(see \cite{P91,GM14}). In particular all $n_P$ are congruent modulo $8$ (two points lie in a common plane), and so are all
+$m_\pi$.
+\item\label{I:gm} \emph{Modular equality} \eqref{eq:gm} for every $n_P$ and every $m_\pi$ \cite{GM14}.
+\item\label{I:pattern} \emph{Pattern identity.} $\sum_{P\in\ell}n_P^2+\sum_{\pi\supset\ell}m_\pi^2=K(x,\chi(\ell))$, where,
+with $r=q+1=8$, $S=8x+56\chi$ and $S_2=x(q+x)$ if $\chi=0$, $S_2=q^3+q^2+(x-1)^2+q(x-1)$ if $\chi=1$,
+\[
+K(x,\chi)=rS_2+S^2/r+2\chi S-r\chi .
+\]
+\emph{Proof.} Let $P_1,\dots,P_8$ be the points of $\ell$, $\pi_1,\dots,\pi_8$ the planes through $\ell$, and
+$t_{ij}=|(\cL\cap\pen(P_i,\pi_j))\setminus\{\ell\}|$. Gavrilyuk and Mogilnykh \cite{GMo14} proved (see
+\cite[Result~2.2(b),(c)]{GM18}) that $t_{ij}+t_{kl}=t_{il}+t_{kj}$ for all $i,j,k,l$ and $\sum_{i,j}t_{ij}^2=S_2$. By the
+first relation $t_{ij}=a_i+b_j$ for suitable numbers $a_i,b_j$. A line other than $\ell$ through $P_i$ lies in exactly
+one plane through $\ell$, so $n_{P_i}=R_i+\chi$ and $m_{\pi_j}=C_j+\chi$ with $R_i=\sum_jt_{ij}=ra_i+B$ and
+$C_j=\sum_it_{ij}=A+rb_j$, where $A=\sum a_i$, $B=\sum b_j$. Expanding,
+$\sum_iR_i^2+\sum_jC_j^2=r\sum_{i,j}t_{ij}^2+r(A+B)^2=rS_2+(S-r\chi)^2/r$, because $r(A+B)=\sum_{i,j}t_{ij}=S-r\chi$ by
+\ref{I:line}. Adding $2\chi(\sum R_i+\sum C_j)+2r\chi=4\chi(S-r\chi)+2r\chi$ gives $K$. We also checked the identity on
+every line of every known class for $q=3,5,7$.
+\item\label{I:star} \emph{Star identity.} $\sum_{\pi\ni P}m_\pi^2=-7n_P^2+(448+14x)n_P+57x^2$, and dually. It follows from
+\ref{I:pencil} by counting ordered pairs of lines of $\cL$ through $P$:
+$\sum_{\pi\ni P}|\cL\cap\pen(P,\pi)|^2=n_P^2+7n_P$.
+\end{enumerate}
+
+\subsection{The point-weight model}
+\begin{lemma}\label{lem:pw}
+A function $n$ on the points of $\PG(3,7)$ is of the form $n_P=|\cL\cap\st(P)|$ for a Cameron--Liebler class $\cL$
+with parameter $x$ if and only if $\sum_{P\in\ell}n_P\in\{8x,8x+56\}$ for every line $\ell$ and $\sum_Pn_P=456x$. The class
+is then $\cL=\{\ell:\sum_{P\in\ell}n_P=8x+56\}$.
+\end{lemma}
+\begin{proof}
+Necessity is \ref{I:line} together with $\sum_Pn_P=8|\cL|=456x$. Conversely, let $\cL$ be as stated and
+$w=(n-x)/56$. Then $\chi_\cL(\ell)=\sum_{P\in\ell}w_P$, so $\chi_\cL$ is in the row space of the incidence matrix and
+$\cL$ is a Cameron--Liebler class. Moreover
+$|\cL\cap\st(P)|=\sum_{\ell\ni P}\sum_{P'\in\ell}w_{P'}=56w_P+\sum_{P'}w_{P'}=n_P-x+x=n_P$, and $|\cL|=\frac18\sum_Pn_P=57x$.
+\end{proof}
+
+For a group $H$ fixing $\cL$, $n$ is constant on $H$-orbits of points, so the model has one integer variable per point
+orbit (domain from \eqref{eq:gm}, common residue modulo $8$) and one linear constraint per line orbit. It is
+\emph{complete}: its solutions are exactly the $H$-invariant classes.
+
+\subsection{Sextic forms}
+\begin{lemma}\label{lem:sextic}
+For every Cameron--Liebler class of $\PG(3,7)$ there is a quaternary form $F$ of degree $6$ over $\F_7$ with
+$n_P-x\equiv F(P)\pmod 7$ for all points $P$. (Since $\lambda^6=1$ for $\lambda\in\F_7^\times$, $F(P)$ is well defined.)
+\end{lemma}
+\begin{proof}
+By \ref{I:line}, $\sum_{P\in\ell}(n_P-x)=56\chi(\ell)\equiv0\pmod 7$ for every line, so $n-x$ lies in the left kernel of
+the incidence matrix modulo $7$. Every sextic form lies in this kernel: if $\ell$ is spanned by $u,v$, then
+$\sum_{P\in\ell}F(P)=F(v)+\sum_{\lambda\in\F_7}F(u+\lambda v)=F(v)-F(v)=0$, because $F(u+\lambda v)$ is a polynomial of
+degree at most $6$ in $\lambda$ with leading coefficient $F(v)$, and $\sum_\lambda\lambda^k$ is $0$ for $0\le k\le5$ and
+$-1$ for $k=6$. A non-zero sextic form does not vanish on all points: it would vanish on all of $\F_7^4$, and a polynomial of degree
+below $7$ in each variable that vanishes on $\F_7^4$ is zero. So the $84$ sextic monomials give an $84$-dimensional
+subspace of the kernel. By Hamada's formula \cite{H68} (see also \cite[Ch.~5]{AK92}) the incidence matrix has rank $316$
+over $\F_7$, which we also confirmed directly, so the kernel has dimension $400-316=84$ and consists of the sextic forms.
+\end{proof}
+
+\subsection{Collineations of prime order}\label{sec:classes}
+Lifting to $\GL(4,7)$ and rescaling (possible since $p$ is prime to $6$ for $p\in\{5,7,19\}$), an element of order
+$p\in\{5,7,19\}$ may be taken of order $p$ in $\GL(4,7)$.
+\begin{itemize}
+\item $p=19$: $19$ divides $|\PGL(4,7)|$ exactly once, so all subgroups of order $19$ are conjugate; a representative is
+$\mathrm{diag}(s^{18},1)$ with $s$ a Singer cycle of $\GL(3,7)$.
+\item $p=5$: $\Phi_5$ is irreducible over $\F_7$ ($7$ has order $4$ modulo $5$), so an element of order $5$ is conjugate
+to the companion matrix of $\Phi_5$; it fixes no point and no line.
+\item $p=7$: the element is unipotent, of Jordan type $(2,1,1)$, $(2,2)$, $(3,1)$ or $(4)$.
+\item $p=3$: as $\F_7$ contains a primitive cube root of unity $\omega$, the element is diagonalisable (a lift with
+$g^3$ a non-cube scalar would have an irreducible cubic minimal polynomial, impossible in dimension $4$), and up to
+scalars it is the \emph{homology} $\mathrm{diag}(1,1,1,\omega)$, the element $\mathrm{diag}(1,1,\omega,\omega)$ of type
+$(2,2)$, or $\mathrm{diag}(1,1,\omega,\omega^2)$ of type $(2,1,1)$.
+\item $p=2$: if $g^2$ is a square scalar, $g$ is the \emph{homology} $\mathrm{diag}(1,1,1,-1)$ or of type $(2,2)$,
+$\mathrm{diag}(1,1,-1,-1)$; otherwise $g^2=-1$ after rescaling ($-1$ is a non-square in $\F_7$), an
+$\F_{49}$-structure without fixed points.
+\end{itemize}
+A homology has a \emph{centre} $C$ (the isolated fixed point) and an \emph{axis} (the plane of fixed points); for
+$\mathrm{diag}(1,1,1,\varepsilon)$ these are $C=(0,0,0,1)$ and $\pi_0\colon x_3=0$.
+
+%======================================================================
+\section{The orbit model; orders 19, 7 and 5}\label{sec:orbit}
+
+Let $H=\langle g\rangle$. An $H$-invariant set of lines is a union of $H$-orbits on lines; let $y_O\in\{0,1\}$ record
+whether the orbit $O$ is chosen. We impose
+\begin{enumerate}[label=(\alph*)]
+\item $\sum_O|O|\,y_O=57x$;
+\item for one representative of each point orbit and of each plane orbit, integer variables $n_P$, $m_\pi$ equal to the
+number of chosen lines through $P$, respectively in $\pi$, with domains restricted by \eqref{eq:gm};
+\item for one representative $\ell$ of each line orbit: $\sum_{P\in\ell}n_P=8x+56\,y_\ell$ and
+$\sum_{\pi\supset\ell}m_\pi=8x+56\,y_\ell$.
+\end{enumerate}
+Conditions (b) and (c) give $\chi_\cL=\sum_Pw_P\chi_{\st(P)}$ on lines with $w_P=(n_P-x)/56$, so the solutions are
+Cameron--Liebler classes, and every invariant class is a solution by \ref{I:line}. The models were solved with the CP-SAT
+solver of OR-Tools \cite{ortools}. Every solution reported was checked against \eqref{eq:meet} and by projecting $\chi_\cL$
+onto the row space of the incidence matrix. Equivalence of classes was decided with nauty \cite{nauty}, using the
+point--line incidence graph with the class coloured; since $q$ is prime, the automorphisms of this coloured graph that
+fix the point set are exactly the collineations fixing the class.
+
+\begin{table}[ht]
+\small
+\begin{tabular}{@{}lrrcccc@{}}
+\toprule
+subgroup $H$ & line orbits & fixed lines & $x=18$ & $x=21$ & $x=24$ & $x=25$\\
+\midrule
+order $19$            & 150 & 0   & none (0.1) & none (0.0) & none (0.2) & none (0.0)\\
+order $5$             & 570 & 0   & none (div) & none (div) & none (div) & exists\\
+order $25$ (Singer)   & 114 & 0   & none (div) & none (div) & none (div) & BD, BD$^c$\\
+order $7$, type $(4)$     & 408 & 1   & none (div) & none (66)  & none (div) & none (div)\\
+order $7$, type $(3,1)$   & 414 & 8   & none (0.8) & none (0.3) & none (0.1) & exists\\
+order $7$, type $(2,2)$   & 456 & 57  & none (0.0) & none (0.0) & none (0.4) & none (0.0)\\
+order $7$, type $(2,1,1)$ & 498 & 106 & none (4.2) & none (0.4) & none (0.8) & none (0.4)\\
+\midrule
+order $3$, homology       & 1026 & 114 & \multicolumn{3}{c}{none (Section~\ref{sec:order3})} & ---\\
+order $3$, type $(2,2)$   & 994 & 66 & \multicolumn{3}{c}{none (Section~\ref{sec:order3})} & ---\\
+order $3$, type $(2,1,1)$ & 962 & 18 & \multicolumn{3}{c}{none (Section~\ref{sec:order3})} & ---\\
+order $2$, $g^2=-1$       & 1450 & 50 & \multicolumn{3}{c}{none (Section~\ref{sec:order2})} & ---\\
+order $2$, type $(2,2)$   & 1458 & 66 & \multicolumn{3}{c}{none (Section~\ref{sec:order2})} & ---\\
+order $2$, homology       & 1482 & 114 & \multicolumn{3}{c}{none (Sections~\ref{sec:order2}, \ref{sec:last})} & ---\\
+\bottomrule
+\end{tabular}
+\caption{Outcome per conjugacy class of subgroups. ``none'': no invariant class, as reported by the solver (seconds in
+brackets, on a two-core machine) or by divisibility (``div''). For orders $2$ and $3$ the model is not solved directly.
+The row of order $25$ is not needed for the theorems; it is a consistency check.}\label{tab:results}
+\end{table}
+
+Table~\ref{tab:results} gives the results. Every ``none'' entry for orders $5$, $7$, $19$ not marked ``div'' was
+confirmed by a second model: either the line formulation \eqref{eq:meet} with the domains of \eqref{eq:gm} on point and
+plane counts, or the model above with the pencil identities \ref{I:pencil} as extra constraints. A third,
+independently written implementation (which builds $\PG(3,7)$, the group elements and the models from scratch and imposes
+\eqref{eq:meet}, the point and plane counts, and \ref{I:pencil} at every flag) reproduces every entry of the table,
+including the line-orbit and fixed-line counts (Appendix~\ref{app:indep}).
+
+\emph{Divisibility.} If $H$ has prime order $p$ and fixes $f$ lines of $\cL$, then $57x\equiv f\pmod p$. An element of
+order $5$ fixes no line, so $5\mid x$, which excludes $18,21,24$ (and $32,29,26$). The unipotent element of type $(4)$
+fixes exactly one line, so $x\equiv0,1\pmod7$, which excludes $18$, $24$ and $25$.
+
+\emph{Proof of Theorem~\ref{thm:19-7}.} Up to complements it suffices to consider $0\le x\le25$ (the complement of a
+class with parameter $x$ has parameter $50-x$ and the same stabiliser). The classes with $x\in\{0,1,2\}$ are trivial.
+There is no class with $3\le x\le5$ by Metsch's bound \cite{M14}; none with
+$x\in\{6,7,11,12,14,15,19,20,22,23\}$ by the modular equality \eqref{eq:gm} \cite{GM14}; and none with
+$x\in\{8,9,10,13,16,17\}$ by \cite[Section~5]{GM18}. This leaves $x\in\{18,21,24,25\}$. The row for order $19$ excludes
+all four, which proves~(1); the trivial classes with $x\in\{1,2\}$ are found under order $19$ as a check. Under order $7$
+only type $(3,1)$ with $x=25$ is feasible, which proves~(2). Part~(3) is the divisibility argument for order $5$. \qed
+
+\emph{The case $x=25$ under type $(3,1)$.} Enumerating classes with $x=25$ fixed by a unipotent element of type
+$(3,1)$ for $40$ minutes produced $1895$ invariant classes. Up to collineation they fall into six classes:
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+class & $|\mathrm{Stab}|$ & point characters (number of lines of $\cL$ through a point)\\
+\midrule
+Bruen--Drudge \cite{BD99} & $117600$ & $4^{50}\,28^{175}\,36^{175}$\\
+its complement & $117600$ & $21^{175}\,29^{175}\,53^{50}$\\
+$\cL''$ of \cite[\S2]{CP19} & $2352$ & $5^{49}\,21^{28}\,29^{175}\,37^{147}\,53^{1}$\\
+its complement & $2352$ & $4^{1}\,20^{147}\,28^{175}\,36^{28}\,52^{49}$\\
+computer class of \cite[Rem.~3.16]{CP19} & $784$ & $4^{1}\,12^{49}\,20^{98}\,28^{77}\,36^{126}\,44^{49}$\\
+its complement & $784$ & $13^{49}\,21^{126}\,29^{77}\,37^{98}\,45^{49}\,53^{1}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The point characters agree with \cite{CP19}, and no class outside the known constructions appeared. The enumeration did
+not finish (the derived class $\cL'''$ of \cite[Thm.~3.9]{CP19}, whose stabiliser contains elements of this type, was
+not reached), so this list is not a classification. We call these six the \emph{known classes} with $x=25$; they serve
+as test cases below.
+
+%======================================================================
+\section{Relaxations for elements with many fixed lines}\label{sec:relax}
+
+For elements of order $2$ and $3$ the orbit model has $1000$--$1500$ variables and was not decided directly. We use the
+following relaxations. Each is valid for every class fixed by the element: every constraint follows from
+\ref{I:line}--\ref{I:star}, as explained where the relaxation is introduced. Table~\ref{tab:relax} summarises them.
+
+\begin{table}[ht]
+\footnotesize
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{tabular}{@{}L{2.2cm}L{3.0cm}L{3.9cm}L{2.6cm}L{2.8cm}@{}}
+\toprule
+relaxation & unknowns & constraints and their source & used for & validated on\\
+\midrule
+orbit model (\S\ref{sec:orbit}) & one Boolean per line orbit; counts per point and plane orbit & \ref{I:line}, \ref{I:gm}; exact (Lemma~\ref{lem:pw}) & orders $5,7,19$; stage~2 checks & known classes, $q=3,5,7$\\
+Stage 1 (\S\ref{sec:stage1}) & fixed lines; counts & \ref{I:line}--\ref{I:gm} at fixed objects, orbit sizes, optionally \ref{I:pattern}, \ref{I:star} & order 3 type $(2,2)$; order 2 & classes with $x\le2$; known $x=25$\\
+planar model (\S\ref{sec:planar}) & $T$, $S$ on the $114$ points and lines of $\pi$ & \eqref{eq:planar} from \ref{I:pencil}; flag counts; \ref{I:line}, \ref{I:pattern} on lines $EQ$ and dually & order 3 type $(2,1,1)$; homologies & $64$ automorphisms of known classes\\
+type counting (\S\ref{sec:hom}) & numbers of axis points and lines per configuration & profiles from \ref{I:line}, \ref{I:pattern}; incidence and pair counts & homologies of order 2, 3 & $x\le2$; $(9,9)$ for $x=18$; known $x=25$\\
+plane check (Lemma~\ref{lem:plane}) & labellings of $\nu$-values in a plane $\sigma_r$ & \ref{I:line} and flag counts in $\sigma_r$ & configurations, order 2 homologies & CP-SAT on $1176$ configurations; all actual configurations\\
+combined program (\S\ref{sec:hom}) & as type counting, over plane-checked full profiles & all of the above, exact linking & $x=24$, $(26,30)$ (case split) & $x=25$, $(21,28)$\\
+orbit lists (\S\ref{sec:hom}) & $\PGL(3,7)$-orbits of $k$-subsets of the axis & Lemma~\ref{lem:parity} and all conditions & homology pairs with $k\le16$ & orbit numbers, independently for $k\le12$\\
+grid model (\S\ref{sec:order2}) & $32$ integers per case & \ref{I:line}, \ref{I:pencil}, \ref{I:pattern} on $\ell_1,\ell_2$ and transversals & order 2 type $(2,2)$ & trivial and known classes\\
+forms search (\S\ref{sec:last}) & ternary forms $A_6,A_4,A_2$ & exact (Lemma~\ref{lem:forms}) with local tables & $x=24$, $(26,30)$ & $x=25$ (\S\ref{sec:valid25})\\
+\bottomrule
+\end{tabular}
+\caption{The relaxations and exact reformulations used for elements of orders $2$ and $3$.}\label{tab:relax}
+\end{table}
+
+\subsection{Stage 1: fixed lines}\label{sec:stage1}
+Keep the fixed lines as Boolean variables and replace everything else by counts: point and plane counts with the domains
+of \ref{I:gm} and a common residue modulo $8$; the pencil identities \ref{I:pencil} at fixed flags; the line equations
+\ref{I:line} of fixed lines; the fact that the non-fixed lines through a fixed point (in a fixed plane) come in orbits
+of size $p$; and, where stated, \ref{I:pattern} and \ref{I:star}.
+
+\subsection{A planar model at a fixed point and a fixed plane}\label{sec:planar}
+Let $E$ be a point and $\pi$ a plane with $E\notin\pi$, both fixed by $g$. For $Q\in\pi$ put $T(Q)=\ip{EQ\in\cL}$, and for
+a line $r\subset\pi$ put $S(r)=\ip{r\in\cL}$. Let $t_Q$ be the number of lines of $\cL$ in $\pi$ through $Q$, $s_r$ the
+number of $Q\in r$ with $T(Q)=1$, $t=n_E=\sum T$, $s=m_\pi=\sum S$, and $D=(x-s-t)/8$. This is an integer: all $n_P$ are congruent modulo $8$, so are all $m_\pi$, and
+$n_P+m_\pi\equiv x$ on flags by \ref{I:pencil}. Then \ref{I:pencil} gives
+\begin{equation}\label{eq:planar}
+n_Q=x+8t_Q-s,\qquad m_{\langle E,r\rangle}=x+8s_r-t,
+\end{equation}
+and for every flag $(Q,r)$ of $\pi$ the number of lines of $\cL$ among the six lines of $\pen(Q,\langle E,r\rangle)$ other
+than $EQ$ and $r$ equals $t_Q+s_r+D-T(Q)-S(r)$; if $g$ fixes $Q$ and $\langle E,r\rangle$, this is a sum of sizes of
+$g$-orbits on those six lines. On the line $EQ$ the six points other than $E,Q$ have counts with sum $8x+56T(Q)-t-n_Q$
+by \ref{I:line} and, by \ref{I:pattern}, sum of squares $K(x,T(Q))-t^2-n_Q^2-\sum_{r\ni Q}m_{\langle E,r\rangle}^2$; the
+counts are constant on $g$-orbits if $g$ fixes $EQ$. Dually for the six planes through $r$ other than $\pi$ and
+$\langle E,r\rangle$. Finally $T$ and $S$ are constant on $g$-orbits. This is a CP-SAT model with $114$ Boolean variables
+for each pair $(s,t)$.
+
+\subsection{Homologies}\label{sec:hom}
+Let $g$ be a homology of order $p\in\{2,3\}$ with centre $C$ and axis $\pi_0$, and apply \S\ref{sec:planar} with $E=C$ and
+$\pi=\pi_0$. Write $T_0=\{Q:T(Q)=1\}$ and $S_0=\{r:S(r)=1\}$, so $t=|T_0|=n_C$ and $s=|S_0|=m_{\pi_0}$; we call $(s,t)$ the
+\emph{pair} of the class; $t_Q$ counts the lines of
+$S_0$ through $Q$ and $s_r$ the points of $T_0$ on $r$. Duality exchanges $s$ and $t$, so we may assume $s\le t$. Every
+point and line of the axis is fixed, so for every flag $(Q,r)$ of $\pi_0$ the number $t_Q+s_r+D-T(Q)-S(r)$ is a multiple of
+$p$ in $[0,6]$. On a line $CQ$ the six points other than $C,Q$ form $6/p$ orbits whose counts $u$ satisfy
+\[
+t+n_Q+p\textstyle\sum u=8x+56T(Q),\qquad t^2+n_Q^2+p\sum u^2+\sum_{r\ni Q}m_{\sigma_r}^2=K(x,T(Q)),
+\]
+where $\sigma_r=\langle C,r\rangle$, $n_Q=x+8t_Q-s$ and $m_{\sigma_r}=x+8s_r-t$. These depend only on $T(Q)$, $t_Q$ and
+$X_Q=\sum_{r\ni Q}s_r^2$, so they give a finite table of allowed \emph{point profiles} $(T,t_Q,X_Q)$; dually a table of
+\emph{line profiles} $(S(r),s_r,Y_r)$ with $Y_r=\sum_{Q\in r}t_Q^2$. (We say profile rather than type to avoid a clash
+with the Jordan types of \S\ref{sec:classes}.)
+
+\begin{lemma}[parity]\label{lem:parity}
+For a homology of order $2$,
+$t_Q+\ip{Q\in T_0}\equiv t$ and $s_r+\ip{r\in S_0}\equiv s\pmod 2$ for all points $Q$ and lines $r$ of the axis, and
+$s+t\equiv D\pmod 2$. For a homology of order $3$, $t_Q-\ip{Q\in T_0}\equiv s+D$ and $s_r-\ip{r\in S_0}\equiv t+D\pmod3$,
+and $s+t\equiv0\pmod 3$. In both cases $S_0$ is determined by $T_0$, and conversely.
+\end{lemma}
+\begin{proof}
+For $p=2$ the flag values are even, so $\alpha_Q=t_Q+\ip{Q\in T_0}$ and $\beta_r=s_r+\ip{r\in S_0}$ satisfy
+$\alpha_Q+\beta_r\equiv D$ on every flag; the incidence graph of $\PG(2,7)$ is connected, so $\alpha\equiv a$ and
+$\beta\equiv b$ are constant. With $M$ the line--point incidence matrix of $\PG(2,7)$ this reads
+$M\chi_{T_0}+\chi_{S_0}\equiv b\mathbf 1$ and $M^{\top}\chi_{S_0}+\chi_{T_0}\equiv a\mathbf 1$ over $\F_2$. Since
+$M^{\top}M=MM^{\top}=7I+J\equiv I+J$ and $M\mathbf 1=8\cdot\mathbf 1\equiv0$, multiplying the first relation by $M^{\top}$
+gives $a\equiv t$, and the second by $M$ gives $b\equiv s$; then $a+b\equiv D$. For $p=3$ the flag values are multiples of $3$, so
+$\alpha_Q=t_Q-\ip{Q\in T_0}$ and $\beta_r=s_r-\ip{r\in S_0}$ satisfy $\alpha_Q+\beta_r\equiv-D$, and as before
+$\alpha\equiv a$, $\beta\equiv b$ with $a+b+D\equiv0\pmod 3$. Now $M\chi_{T_0}-\chi_{S_0}\equiv b\mathbf 1$ and
+$M^{\top}\chi_{S_0}-\chi_{T_0}\equiv a\mathbf 1$ over $\F_3$, where $M^{\top}M=MM^{\top}\equiv I+J$ and
+$M\mathbf 1\equiv-\mathbf 1$. Multiplying the first relation by $M^{\top}$ and using the second gives
+$t-a\equiv-b$; multiplying the second by $M$ gives $s-b\equiv-a$. Adding, $s+t\equiv0$. Then
+$a\equiv t+b$ and $a+b\equiv-D$ give $a\equiv-t+D\equiv s+D$ and $b\equiv t+D$. (The relation $s+t\equiv0\pmod3$ also
+follows from $57x\equiv s+t\pmod 3$, since every line that is not fixed lies in an orbit of size $3$.)
+\end{proof}
+
+So for $p=2$, $S_0$ is the set of lines $r$ with $|r\cap T_0|\not\equiv s\pmod 2$, and many pairs $(s,t)$ are excluded at
+once.
+
+\emph{Type counting.} The eight lines through a point of profile $(T,t_Q,X)$ have classes $(S,s_r)$ with $\sum S=t_Q$,
+$\sum s_r=t+7T$, $\sum s_r^2=X$ and all flag values in $\{0,p,2p,\dots\}$; such a multiset is a \emph{configuration} of the
+point, and dually for lines. Let $u_c$ ($w_d$) be the number of points (lines) of the axis with configuration $c$ ($d$).
+Counting incident point--line pairs by profile in two ways, and counting pairs of points (each on exactly one line) and pairs
+of lines (each meeting in exactly one point) by class, gives an integer program in the $u_c,w_d$ with
+$\sum u_c=\sum w_d=57$, $t$ points with $T=1$ and $s$ lines with $S=1$. If it is infeasible, so is the pair $(s,t)$.
+
+\emph{Plane check.} The next lemma refines type counting inside each plane through the centre. Let $g$ be an
+involution homology with centre $C=(0,0,0,1)$ and axis $\pi_0$, and use the affine chart of \S\ref{sec:last}: points
+$(v,1)$ with $v\in\F_7^3$, origin $C$, and $g\colon v\mapsto-v$. A line $r$ of $\pi_0$ corresponds to a $2$-dimensional
+subspace $W_r$ of $\F_7^3$, and the affine part of $\sigma_r=\langle C,r\rangle$ is $W_r$. For each point $Q\in r$ fix a
+vector $q\in W_r$ representing it, and for each $Q_0\in r$ fix a linear form $\phi_{Q_0}$ on $W_r$ with kernel
+$\langle q_0\rangle$. The squares of $\F_7^\times$ form a cyclic group of order $3$ generated by $2$; write $\log$ for
+the discrete logarithm $\{1,2,4\}\to\mathbb Z/3$ to base $2$. All $n_P$ are congruent to $t$ modulo $8$; write
+$n_P=t+8\nu_P$.
+
+\begin{lemma}[plane check]\label{lem:plane}
+Let $\cL$ be fixed by $g$, let $r$ be a line of $\pi_0$, and put $\delta(Q,Q_0)=\log\phi_{Q_0}(q)^2$ for $Q\ne Q_0$ on $r$.
+\begin{enumerate}[label=(\alph*)]
+\item For $Q\in r$, the six points of $CQ$ other than $C,Q$ form three $g$-orbits $\{\pm\lambda q\}$; label them by
+$\log\lambda^2\in\mathbb Z/3$, and let $\nu_Q(k)$ be the common value of $\nu$ on the orbit with label $k$.
+\item The lines of $\sigma_r$ other than $r$ and the lines $CQ$ are the $48$ affine lines $p+\langle q_0\rangle$,
+$p\notin\langle q_0\rangle$; they form $24$ $g$-orbits $\{\pm p+\langle q_0\rangle\}$, three for each direction $Q_0\in r$,
+which we label by $\gamma=\log\phi_{Q_0}(p)^2$. The line with direction $Q_0$ and label $\gamma$ meets $CQ$, for $Q\ne Q_0$,
+in the orbit with label $\gamma-\delta(Q,Q_0)$.
+\item If $y_{Q_0,\gamma}$ indicates that the lines of this orbit lie in $\cL$, then for every $Q_0$ and $\gamma$
+\begin{gather*}
+\textstyle\sum_{Q\in r,\,Q\ne Q_0}\nu_Q\bigl(\gamma-\delta(Q,Q_0)\bigr)=s+7D-t_{Q_0}+7y_{Q_0,\gamma},\\
+\textstyle\sum_{\gamma}y_{Q_0,\gamma}=\tfrac12\bigl(t_{Q_0}+s_r+D-T(Q_0)-S(r)\bigr).
+\end{gather*}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The points of $CQ$ off $C$ and $Q$ are the $(\lambda q,1)$, $\lambda\ne0$, and $g$ pairs $\lambda$ with $-\lambda$; the
+counts are $g$-invariant. (b) A line of $\sigma_r$ not through $C$ and not equal to $r$ meets $r$ in one point $Q_0$, its
+direction, and is $p+\langle q_0\rangle$ with $p\notin\langle q_0\rangle$; $g$ maps it to $-p+\langle q_0\rangle$, which is a
+different line, and the label does not depend on the choice of $p$ on the line because $\phi_{Q_0}(p+\mu q_0)=\phi_{Q_0}(p)$
+and $\phi_{Q_0}(-p)^2=\phi_{Q_0}(p)^2$. Since $\phi_{Q_0}(p)$ takes the six values of $\F_7^\times$, there are three labels.
+For $Q\ne Q_0$, write $p=\alpha q+\beta q_0$; then the line meets $CQ$ in $(\alpha q,1)$, and
+$\phi_{Q_0}(p)=\alpha\phi_{Q_0}(q)$, so $\log\alpha^2=\gamma-\delta(Q,Q_0)$. (c) The line has the point $Q_0$ at infinity
+and one affine point on each $CQ$, $Q\ne Q_0$. By \ref{I:line}, $n_{Q_0}+\sum(t+8\nu)=8x+56y$, and $n_{Q_0}=x+8t_{Q_0}-s$
+by \eqref{eq:planar}; with $x=s+t+8D$ this is the first equation. The six lines of $\pen(Q_0,\sigma_r)$ other than $CQ_0$
+and $r$ are the lines with direction $Q_0$; by \S\ref{sec:planar} exactly $t_{Q_0}+s_r+D-T(Q_0)-S(r)$ of them lie in
+$\cL$, and they come in $g$-orbits of size $2$.
+\end{proof}
+
+The triples $(\nu_Q(0),\nu_Q(1),\nu_Q(2))$ are constrained by the full profile of $Q$ (their sum and sum of squares are
+given by the equations of \S\ref{sec:hom}). So a line configuration, refined to the full profiles of its eight points, is
+admissible only if triples allowed by the tables can be assigned to the eight lines $CQ$ and labelled so that all $24$
+equations of Lemma~\ref{lem:plane}(c) hold. A small C program tests this exhaustively. Applied to the dual pair $(t,s)$,
+the same check tests point configurations. The \emph{combined program} is type counting with plane-checked line
+configurations, plane-checked point configurations (from the dual pair), exact linking of full point and line profiles,
+and pair counting.
+
+\emph{Orbit lists.} Replacing a set by its complement keeps the relations of Lemma~\ref{lem:parity}, so a pair can also
+be settled by listing the $\PGL(3,7)$-orbits of $k$-subsets of $\PG(2,7)$, $k=\min(s,57-s,t,57-t)$, recovering the other set
+by Lemma~\ref{lem:parity} and testing every condition. With nauty we listed the orbits for $k\le15$; their numbers are 1, 1, 2, 4, 7, 23, 82, 373, 1791,
+8079, 33610, 127358, 438095, 1372509 and 3927961 for $k=1,\dots,15$. Every $16$-set is a one-point
+extension of a representative of a $15$-orbit, so testing all such extensions covers $k\le16$.
+
+%======================================================================
+\section{Order 3}\label{sec:order3}
+
+\emph{Type $(2,2)$.} Stage~1 (\S\ref{sec:stage1}) with \ref{I:line}--\ref{I:gm} and the orbit structure only is
+infeasible for $x=18,21,24$.
+
+\emph{Type $(2,1,1)$.} Let $g=\mathrm{diag}(1,1,\omega,\omega^2)$, with fixed line $\ell_1=\langle e_0,e_1\rangle$ and
+isolated fixed points $E_2,E_3$. Take $E=E_2$ and $\pi=\langle\ell_1,E_3\rangle$ in \S\ref{sec:planar}. The $18$ fixed lines
+of $g$ are the lines $E_2Q$ for the nine fixed points $Q$ of $\pi$ (namely $E_2E_3$ and $E_2P$, $P\in\ell_1$) and the nine
+fixed lines of $\pi$ ($\ell_1$ and $E_3P$, $P\in\ell_1$). So an assignment of the fixed lines fixes $T$ and $S$ on the fixed
+points and lines of $\pi$; on $E_2Q$ for fixed $Q$ the six further points form two $g$-orbits, as do the six further planes
+through a fixed line $r$, and the six pencil lines of a fixed flag. The normaliser of $\langle g\rangle$ acts on the $18$ fixed lines as $\PGL(2,7)\times C_2$: $\PGL(2,7)$ acts on
+$\ell_1$ and hence on the lines $E_2P$ and $E_3P$, and an element swapping $E_2$ and $E_3$ (which maps $g$ to $g^{-1}$)
+swaps $E_2P$ with $E_3P$. The number of its orbits on all $2^{18}$ assignments of $0$ and $1$ to the fixed lines is $804$
+(by Burnside's lemma, and confirmed by enumeration). \emph{For each of $x=18,21,24$ and each of the $804$ assignments, the planar model is
+infeasible for every admissible $(s,t)$} (about $150$ seconds per parameter). As a check, for $x=25$ eight assignments are
+not refuted, among them those of the Bruen--Drudge class and of $\cL''$. (Stage~1 alone had left $2$, $2$ and $3$
+assignments for $x=18,21,24$.)
+
+\emph{Homology.} Type counting (\S\ref{sec:hom}) with pair counting is infeasible for every pair $(s,t)$ allowed by
+Lemma~\ref{lem:parity}, for $x=18,21,24$. Independently, the planar model of \S\ref{sec:planar} (with the case distinction whether $T_0$
+contains a $4$-arc, which may then be taken to be the standard frame, or lies in a line plus a point) is infeasible for
+every pair when $x=18,21$; for $x=24$ it left $(18,30)$ and $(30,42)$, and the orbit lists confirm $(30,42)$.
+
+So \emph{no class with $x\in\{18,21,24\}$ is fixed by an element of order $3$.}
+
+%======================================================================
+\section{Order 2}\label{sec:order2}
+
+\emph{$g^2=-1$.} This element fixes no point and $50$ lines (a spread). Stage~1 is infeasible: for $x=21,24$ with
+\ref{I:line}--\ref{I:pattern}, for $x=18$ with \ref{I:line}--\ref{I:star}.
+
+\emph{Type $(2,2)$.} Let $\ell_1,\ell_2$ be the two fixed lines (the eigenspaces), and $P\in\ell_1$, $Q\in\ell_2$.
+\begin{lemma}\label{lem:22}
+For an involution of type $(2,2)$ fixing $\cL$ there are functions $f$ on $\ell_1$ and $h$ on $\ell_2$ with
+$\ip{PQ\in\cL}\equiv f(P)+h(Q)\pmod 2$ for all $P\in\ell_1$, $Q\in\ell_2$.
+\end{lemma}
+\begin{proof}
+On the plane $\langle\ell_1,Q\rangle$ the involution acts as a homology with axis $\ell_1$ and centre $Q$. So the pencil
+of lines through $P$ in this plane consists of two fixed lines, $\ell_1$ and $PQ$, and three orbits of size $2$. By
+\ref{I:pencil},
+$n_P+m_{\langle\ell_1,Q\rangle}-x=8\bigl(\ip{\ell_1\in\cL}+\ip{PQ\in\cL}+2k\bigr)$ for some integer $k$, so
+$\ip{PQ\in\cL}\equiv\bigl(n_P-x+m_{\langle\ell_1,Q\rangle}\bigr)/8-\ip{\ell_1\in\cL}\pmod 2$. As all $n_P$ are congruent
+modulo $8$ and so are all $m_\pi$, the number $(n_P-n_{P_0})/8$ is an integer for a fixed $P_0\in\ell_1$, and
+$(n_{P_0}-x+m_{\langle\ell_1,Q\rangle})/8$ is an integer; take $f(P)=(n_P-n_{P_0})/8$ and
+$h(Q)=(n_{P_0}-x+m_{\langle\ell_1,Q\rangle})/8-\ip{\ell_1\in\cL}$.
+\end{proof} Up to
+$\PGL(2,7)$ on each line, and with the values $\ip{\ell_i\in\cL}$, there are $400$ cases per parameter. Stage~1 rules out
+$387$, $392$ and $394$ of them for $x=18,21,24$. Up to the normaliser of $\langle g\rangle$ (which also swaps $\ell_1,\ell_2$)
+and the substitution $(f,h)\mapsto(1-f,1-h)$ the survivors form $3$, $2$ and $2$ classes. The point-weight model with the
+fixed lines imposed shows that all are infeasible except one class for $x=24$ (both $\ell_i$ in $\cL$, $|f|=1$, $|h|=5$),
+which is settled by the following \emph{grid model}; the grid model alone in fact settles all $400$ cases for $x=24$.
+Write $R_i$ for the points of $\ell_1$, $Q_j$ for those of $\ell_2$, $A_j=m_{\langle\ell_1,Q_j\rangle}$ and
+$B_i=m_{\langle\ell_2,R_i\rangle}$. Every point off $\ell_1\cup\ell_2$ lies on exactly one transversal $R_iQ_j$, whose six
+further points form three $g$-orbits, as do the six further planes through it. We impose the pencil identities at $R_i$
+and $Q_j$ in the planes $\langle\ell_1,Q_j\rangle$ and $\langle\ell_2,R_i\rangle$ (for example
+$n_{Q_j}+A_j-x=8\sum_i\ip{R_iQ_j\in\cL}$), the line equations and pattern identities of $\ell_1,\ell_2$, and for each of the
+$64$ transversals the existence of point-orbit counts $u_1,u_2,u_3$ and plane-orbit counts $w_1,w_2,w_3$ with
+$n_{R_i}+n_{Q_j}+2\sum u=8x+56M_{ij}=A_j+B_i+2\sum w$ and
+$n_{R_i}^2+n_{Q_j}^2+A_j^2+B_i^2+2\sum u^2+2\sum w^2=K(x,M_{ij})$, where $M_{ij}=\ip{R_iQ_j\in\cL}$. This model has $32$
+integer variables. It accepts the actual data of the trivial classes and of all six known classes with $x=25$ (each has
+involutions of this type), for $x=25$ it leaves $32$ of the $400$ cases, and for $x=24$ it is infeasible in all $400$ cases
+($4$ seconds in total).
+
+\emph{Homologies.} Type counting (\S\ref{sec:hom}) gives:
+\begin{itemize}
+\item $x=18$: of the $64$ candidate pairs $(s,t)$ with $s\le t$, $32$ violate Lemma~\ref{lem:parity}, and all others except $(9,9)$ and
+$(57,57)$ are infeasible. The pair $(9,9)$ has one planar solution up to $\PGL(3,7)$; with the $114$ fixed lines set to this solution, the orbit
+model of \S\ref{sec:orbit} for the homology (with \ref{I:pencil}, \ref{I:pattern} and \ref{I:star} added) is infeasible; $(57,57)$ is impossible because a class containing a point-star, minus that star, would be a class with
+parameter $17$.
+\item $x=21$: of $49$ pairs, $24$ violate Lemma~\ref{lem:parity} and all others are infeasible.
+\item $x=24$: of $49$ pairs, $24$ violate Lemma~\ref{lem:parity}, and all others are infeasible except $(18,38)$,
+$(22,34)$ and $(26,30)$.
+\end{itemize}
+Pair counting is needed only for $(25,25)$ ($x=18$), $(14,15),(22,23),(30,31)$ ($x=21$) and $(6,18)$ ($x=24$). With
+plane-checked line configurations, $(18,38)$ keeps $1565$ of $42117$ line configurations and $(22,34)$ keeps $2273$ of
+$78706$, and both integer programs are infeasible. The orbit lists confirm all verdicts for the $66$ pairs with $k\le16$
+not excluded by Lemma~\ref{lem:parity} ($26$, $20$ and $20$ pairs for $x=18,21,24$).
+
+So \emph{no class with $x\in\{18,21\}$ is fixed by an involution, and for $x=24$ only an involution homology with
+$\{s,t\}=\{26,30\}$ remains.} By duality we may take $(s,t)=(26,30)$: the axis contains $26$ lines of $\cL$ and the centre
+lies on $30$.
+
+%======================================================================
+\section{The last case: $x=24$ and an involution homology with $(s,t)=(26,30)$}\label{sec:last}
+
+For this pair the plane check keeps $6458$ of $185060$ line configurations, and the same check on the dual pair
+$(30,26)$ keeps $7414$ of $183464$ point configurations ($22$ point profiles and $22$ line profiles). The combined program was not
+decided by CP-SAT ($50$ minutes) or by SCIP and HiGHS ($40$ minutes each).
+
+\subsection{A case split}
+Call a point $Q$ of the axis a \emph{P1 point} if $t_Q=1$ and a \emph{P7 point} if $t_Q=7$, and a line $r$ of the axis an
+\emph{L1 line} if $s_r=1$ and an \emph{L7 line} if $s_r=7$. Split the combined program according to which of the four kinds
+occur ($16$ subcases). The $8$ subcases in which neither P1 points nor L7 lines occur, or L1 lines occur without both P1
+points and L7 lines, are infeasible, each in about $2$ seconds and with two CP-SAT seeds. As a check with an unrelated solver, the same
+eight models were exported and solved with SCIP~10 \cite{scip}, with the pair-counting products as quadratic
+constraints: all eight are infeasible, each in at most $3$ seconds. (As a positive control, the exported model for
+$x=25$, $(21,28)$, with all variables fixed to a solution found by CP-SAT, is feasible for SCIP.) Hence:
+\emph{a class with this homology has a P1 point or an L7 line.}
+
+\subsection{The forms description}
+Choose coordinates with $g=\mathrm{diag}(1,1,1,-1)$, write points as $(v,w)$ with $v\in\F_7^3$, $w\in\F_7$, so that
+$C=(0,0,0,1)$ and $\pi_0\colon w=0$, and use the affine chart $w=1$ with origin $C$; then $g$ acts as $v\mapsto-v$, and
+$\pi_0$ is the plane at infinity.
+
+\begin{lemma}\label{lem:forms}
+Let $\cL$ be a $g$-invariant class with $x=24$ and $(s,t)=(26,30)$. Then $n_P=6+8r_P$ with $r_P\in\{0,1,\dots,6\}$, and
+there are ternary forms $A_6,A_4,A_2$ over $\F_7$ of degrees $6,4,2$ such that, modulo $7$,
+\begin{equation}\label{eq:forms}
+r(v)\equiv 3+A_6(v)+A_4(v)+A_2(v)\ \ (v\neq0),\qquad r(C)=3,\qquad r(Q)\equiv A_6(Q)+4\ \ (Q\in\pi_0).
+\end{equation}
+Conversely, ternary forms $A_6,A_4,A_2$ define, through \eqref{eq:forms}, a $g$-invariant class with $x=24$ and $n_C=30$
+if and only if every line of $\PG(3,7)$ has $r$-sum $18$ or $25$ and $\sum_Pr_P=1068$. (The converse does not force
+$s=26$; this only enlarges the set searched below.)
+\end{lemma}
+\begin{proof}
+By \ref{I:pencil} all $n_P$ are congruent modulo $8$ to $n_C=t=30$, and $0\le n_P\le57$, so
+$n_P\in\{6,14,\dots,54\}$. These seven values are distinct modulo $7$, so $r$ is determined by $n\bmod 7$. Let $F$ be the
+sextic of Lemma~\ref{lem:sextic}. Since $F\circ g$ is also a sextic with the same values, and a non-zero sextic does not
+vanish on all points, $F=F\circ g$, so $F$ is even in $w$: $F=A_6(v)+w^2A_4(v)+w^4A_2(v)+w^6A_0$ with
+$A_0\equiv n_C-x=6$. Substituting $n=6+8r\equiv r+6$ and $n-24\equiv F$ gives \eqref{eq:forms} (at $(v,1)$ the four terms
+are $A_6(v)+A_4(v)+A_2(v)+6$, and on $\pi_0$ only $A_6$ remains). The converse is Lemma~\ref{lem:pw} with $n=6+8r$:
+the line conditions become $\sum_{P\in\ell}r_P\in\{18,25\}$ and $\sum_Pn_P=456\cdot24$ becomes $\sum r_P=1068$.
+\end{proof}
+
+So a class with this homology is a triple $(A_6,A_4,A_2)$, that is $28+15+6=49$ coefficients in $\F_7$. For the dual pair
+$(30,26)$ the same argument gives $n_P=2+8r_P$, line sums $22$ or $29$, $r(C)=3$, $r(v)\equiv3+A_6+A_4+A_2$ and
+$r(Q)\equiv A_6(Q)+1$ on the axis.
+
+\subsection{Local tables}
+Every line of $\PG(3,7)$ lies in one of the $57$ planes $\sigma_r=\langle C,r\rangle$ ($r$ a line of $\pi_0$) or in
+$\pi_0$, and the lines of $\pi_0$ are the lines at infinity of these planes. So the line conditions of
+Lemma~\ref{lem:forms} split into $57$ planar conditions. The one for $\sigma_r$ involves only the restrictions of
+$A_6,A_4,A_2$ to the $2$-dimensional subspace $W_r$ of $\F_7^3$ belonging to $r$: binary forms with $7+5+3$ coefficients.
+
+\begin{definition}
+$\Phi$ is the set of triples $(B_6,B_4,B_2)$ of binary forms of degrees $6,4,2$ on $W\cong\F_7^2$ such that, with $r$
+defined on the plane $\sigma=\PG(W\oplus\F_7)$ by \eqref{eq:forms},
+\begin{enumerate}[label=(\alph*)]
+\item every line of $\sigma$ has $r$-sum $18$ or $25$;
+\item with $m$ the number of lines of $\sigma$ of sum $25$, every point $P$ of $\sigma$ lies on exactly $r_P+(m-18)/8$
+lines of sum $25$ (this is \ref{I:pencil} in $\sigma$);
+\item $T(Q)\equiv t_Q$ for the points $Q$ at infinity and $S(r)\equiv s_r\pmod 2$ (Lemma~\ref{lem:parity}), where
+$t_Q=r_Q+1$, $T(Q)$ indicates that $CQ$ has sum $25$, $S(r)$ that the line at infinity $r$ has sum $25$, and
+$s_r=\sum_{Q\in r}T(Q)$;
+\item $(S(r),s_r,Y_r)$ with $Y_r=\sum_{Q\in r}t_Q^2$ is an allowed line profile (\S\ref{sec:hom}).
+\end{enumerate}
+\end{definition}
+
+Conditions (a)--(d) are necessary, so the restriction of a class to every line of $\pi_0$ lies in $\Phi$ (after
+identifying $W_r$ with $\F_7^2$; $\Phi$ is invariant under $\GL(2,7)$). We enumerated $\Phi$ exhaustively: the values of
+$B_6$ at the eight points at infinity up to $\PGL(2,7)$, and then all $7^8$ pairs $(B_4,B_2)$. Up to $\PGL(2,7)$ on $B_6$,
+$618709$ triples satisfy (a)--(c) and $357073$ also (d). Each element of $\Phi$ determines the full profiles $(T,t_Q,X_Q)$ of
+the eight points of $r$ (the values on $CQ$ give $X_Q$ by \ref{I:pattern}), hence a line configuration; the same
+computation for $(30,26)$ gives point configurations. Keeping only the elements whose configurations survive the mutual
+consistency pruning of profiles leaves $90634$ elements ($25254188$ without the reduction by $\PGL(2,7)$), and $94395$
+($27089100$) for $(30,26)$. The configurations occurring in the pruned tables are exactly the $6458$ line and $7414$ point
+configurations accepted by the plane check, which cross-checks the two independent computations.
+
+\subsection{The search}
+By the case split it suffices to find all triples of ternary forms whose restrictions to all $57$ lines of $\pi_0$ lie in
+the pruned table and which have an L7 line, and, for the dual pair $(30,26)$, all triples with a line $r$ with $s_r=1$:
+a P1 point of a class is, in the dual class, a line of the axis with $s_r=1$, and the dual class is fixed by a homology
+with $(s,t)=(30,26)$. There are $90$ elements of the table with $s_r=7$ for $(26,30)$, in $20$ orbits under $\GL(2,7)$, and
+$18$ elements with $s_r=1$ for $(30,26)$, in $3$ orbits.
+
+The search uses the centraliser of $g$, which contains $\GL(3,7)$ acting on $v$; it acts on triples of forms by
+substitution and maps solutions to solutions, because the conditions of Lemma~\ref{lem:forms} are conditions on all lines
+of $\PG(3,7)$ and $\GL(3,7)$ permutes the lines.
+
+\begin{lemma}\label{lem:sym}\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item $\GL(3,7)$ acts transitively on the lines of $\pi_0$, and the stabiliser of $W_r$ induces the full group
+$\GL(W_r)\cong\GL(2,7)$ on $W_r$. So a solution with an element of a given $\GL(2,7)$-orbit of the table on some line of
+$\pi_0$ is equivalent to one with a chosen representative on a chosen line $r_1$.
+\item Let $P\in r_1$ and let $r_2\ne r_1$ be a line through $P$. Choose $p\in W_{r_1}\cap W_{r_2}$ representing $P$ and
+$u\in W_{r_2}\setminus\langle p\rangle$. The elements of $\GL(3,7)$ that fix $W_{r_1}$ pointwise and map $W_{r_2}$ to
+itself act on $W_{r_2}$ as the $42$ maps $p\mapsto p$, $u\mapsto\beta p+cu$ ($\beta\in\F_7$, $c\in\F_7^\times$), and all
+$42$ occur. They fix the restrictions to $r_1$. So, given the restriction to $r_1$, the restriction to $r_2$ may be
+taken up to this group.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) $\GL(3,7)$ is transitive on $2$-dimensional subspaces, and a linear map of $W_r$ extends to $\F_7^3$.
+(b) Write $W_{r_1}=\langle p,u'\rangle$ and $\F_7^3=\langle p,u',u\rangle$. A map fixing $p,u'$ and sending $u$ to
+$\beta p+cu$ is invertible for $c\ne0$, fixes $W_{r_1}$ pointwise and preserves $W_{r_2}=\langle p,u\rangle$; conversely
+any such map has this form on $W_{r_2}$.
+\end{proof}
+
+We do not use the remaining symmetries (for example $w\mapsto cw$, which multiplies $A_4$ by $c^2$ and $A_2$ by $c^4$, or
+the choice of $r_1$ among several lines carrying a seed), so some work is repeated; the search remains exhaustive. For each
+\emph{seed}:
+\begin{enumerate}
+\item Put the seed on a line $r_1$ of $\pi_0$ ($\GL(3,7)$ acts transitively on these lines, and the stabiliser of $W_{r_1}$
+induces $\GL(2,7)$ on it). This fixes $3$ coefficients of $A_2$, $5$ of $A_4$ and $7$ of $A_6$.
+\item Choose a point $P\in r_1$ and a line $r_2\ni P$. By Lemma~\ref{lem:sym}(b), try one element of the table per
+orbit of the group of $42$ substitutions among those that agree with the seed at $P$.
+\item Choose a line $r_3\not\ni P$ and try every element of the table that agrees with $r_1$ and $r_2$ at the two
+intersection points. After such a \emph{triangle}, $A_2$ is determined and $A_4$ and $A_6$ have $3$ and $10$ free
+coordinates.
+\item \emph{Test on $A_4$.} Each of the $36$ lines meeting the triangle in three points other than its vertices must carry
+an element of the table with the given values at those three points (found in an index of the table by the values at
+three points). Each such element determines two of the three free coordinates of $A_4$; the admissible values of the free
+coordinates are intersected over the $36$ lines.
+\item If a value survives, a depth-first search over the remaining lines (always branching on the line with the fewest
+consistent table elements) completes $A_4$ and $A_6$, and every solution is checked on all $2850$ lines of $\PG(3,7)$.
+\end{enumerate}
+Steps 2--5 are exhaustive, and each choice made in them is either arbitrary (any point, any line) or justified by
+Lemma~\ref{lem:sym}, so every class with this homology and a seed on some line is found.
+
+\subsection{Validation}\label{sec:valid25}
+For $x=25$ the corresponding tables contain all $57$ restrictions of the Bruen--Drudge class at its involution homology,
+which has $(s,t)=(21,28)$, and of the complements of the Bruen--Drudge class and of the computer class at theirs, which
+have $(s,t)=(28,21)$; this holds also after pruning. Run for $x=25$ and $(21,28)$ from the $2$ seed orbits with $s_r=7$,
+the search returns $35$ triples. Each is a Cameron--Liebler class with parameter $25$ (checked on all lines), and their
+point characters are those of the Bruen--Drudge class, of the computer class and of the complement of $\cL''$. With the
+restrictions of the Bruen--Drudge class to $r_1$ and $r_2$ imposed, the search returns $6$ classes with $x=25$, all with the point
+characters of the Bruen--Drudge class, and one of them is the Bruen--Drudge class itself.
+
+These runs test soundness. To test completeness, we computed with independent code (Appendix~\ref{app:indep}) the
+stabilisers of the six known classes with $x=25$ and of their duals, and collected their involution homologies by
+sampling random elements of the stabilisers. This gives $305$ pairs (class, homology) with $(s,t)=(21,28)$, in six of the
+twelve classes. Each of them has an L7 line, and each is found by the search, as a pair (class, homology) up to
+collineation. (The rerun with the corrected counters of \S\ref{sec:result} gives the same $35$ solutions; of its
+$21423684$ triangles, $21242$ pass the test on $A_4$.)
+
+\subsection{Result}\label{sec:result}
+For $x=24$ the $20$ seeds for $(26,30)$ give $390570289$ triangles and the $3$ seeds for $(30,26)$ give $62796885$,
+together $453367174$. Only $69$ of them pass the test on $A_4$ ($45$ for $(26,30)$, from $5$ of the $20$ seeds, and $24$ for
+$(30,26)$), and from these the depth-first search, which visits $1631$ nodes in all, finds no completion. So there are no solutions. (These numbers are from a rerun with corrected counters; the original run gave
+the same triangle counts and no solutions.) The search takes about two hours of CPU time. For comparison, the validation
+run for $x=25$ (\S\ref{sec:valid25}) has $21242$ survivors among $21423684$ triangles.
+
+\begin{theorem}\label{thm:hom24}
+No Cameron--Liebler line class of $\PG(3,7)$ with parameter $24$ is fixed by an involution homology.
+\end{theorem}
+
+\emph{Proof of Theorem~\ref{thm:main}.} By Table~\ref{tab:results} and Sections~\ref{sec:order3},~\ref{sec:order2} and
+Theorem~\ref{thm:hom24}, no class with $x\in\{18,21,24\}$ is fixed by a collineation of prime order. A class and its
+complement have the same stabiliser. \qed
+
+\begin{proposition}\label{prop:le2}
+Independently of Theorem~\ref{thm:hom24}, the other results already imply that the stabiliser of a class with $x=24$ has
+order at most $2$.
+\end{proposition}
+\begin{proof}
+By Table~\ref{tab:results} and Sections~\ref{sec:order3} and~\ref{sec:order2}, the stabiliser $H$ is a $2$-group all of
+whose involutions are homologies. Suppose that $H$ has two distinct involutions. Then it has a central involution $h$ and
+another involution $k$ commuting with $h$; after conjugation $h=\mathrm{diag}(1,1,1,-1)$. Lifts satisfy $KH=\lambda HK$,
+and comparing eigenvalue multiplicities gives $\lambda=1$, so $K$ preserves the eigenspaces of $H$: $K=A\oplus\mu$ with
+$A^2=cI_3$ and $\mu^2=c$. In odd dimension $A^2=cI_3$ forces $c$ to be a square (otherwise the minimal polynomial of $A$
+is the irreducible $X^2-c$), so we may take $c=1$; then $A$ is diagonalisable with eigenvalues $\pm1$, and $k\ne h$
+implies that $k$ or $hk$ is of type $(2,2)$, which is excluded. So $H$ has a unique involution $h$, and is therefore
+cyclic or generalised quaternion. If $|H|\ge4$, then $H$ contains $g$ of order $4$ with $g^2=h$. A lift satisfies
+$G^2=cH$, so $G$ commutes with $H$ and $G=A\oplus\mu$ with $A^2=cI_3$ and $\mu^2=-c$. The first forces $c$ to be a
+square, and then $-c$ is not, as $-1$ is a non-square in $\F_7$; a contradiction.
+\end{proof}
+
+%======================================================================
+\section{What the results rely on}\label{sec:valid}
+
+Apart from the lemmas proved here and the identities \ref{I:line}--\ref{I:star}, the proof relies on the correctness of
+the programs and of the solvers. Every infeasibility was obtained with the case data imposed as hard constraints (solving
+with CP-SAT assumptions sometimes returned ``infeasible'' exactly at the time limit, so we do not use it), and most were
+confirmed by a second model or a second solver seed, as stated. Each program was first tested on cases with known
+solutions (Appendix~\ref{app:valid}).
+
+The steps that carry Theorem~\ref{thm:main} for $x=24$ are:
+\begin{enumerate}[label=(\roman*)]
+\item the orbit models for orders $5$, $7$ and $19$ (Section~\ref{sec:orbit}), which are small, were confirmed by a
+second model, and were reproduced by an independently written third implementation (Appendix~\ref{app:indep});
+\item the relaxations for elements of orders $2$ and $3$ (Sections~\ref{sec:relax}--\ref{sec:order2}), whose
+derivations are given in Section~\ref{sec:relax} and Lemmas~\ref{lem:parity}, \ref{lem:plane} and~\ref{lem:22};
+\item the type-counting verdicts for involution homologies, the case split of \S\ref{sec:last} (two CP-SAT seeds and SCIP),
+and the forms search of \S\ref{sec:last} (a C program, tested for soundness and completeness on $x=25$,
+\S\ref{sec:valid25}).
+\end{enumerate}
+We have not produced independently checkable infeasibility certificates for (ii) and (iii). The case-split subcases and
+the type-counting programs solve in seconds, so certificates (for example from exact SCIP with VIPR proof logging, after
+linearising the pair-counting constraints) are within reach and would remove the dependence on CP-SAT for these steps;
+an independent re-implementation of the forms search would do the same for the last step. (A direct integer-programming
+formulation of Lemma~\ref{lem:forms}, without local tables, is not a substitute: CP-SAT did not recover the known classes
+with $x=25$ from it in $15$ minutes.) Proposition~\ref{prop:le2} shows that only (iii) is needed to pass from
+$|\mathrm{Stab}|\le2$ to a trivial stabiliser for $x=24$.
+
+%======================================================================
+\section{Concluding remarks}
+
+For $q=7$ it remains open whether classes with $x\in\{18,21,24\}$ exist; Theorem~\ref{thm:main} says that any such class
+is rigid, so it cannot be found by prescribing a group. For $x=25$ the classes fixed by a unipotent element of type $(3,1)$ that our
+enumeration found are all known ones, but no classification is claimed. The forms description of
+\S\ref{sec:last} extends to classes fixed by a homology in $\PG(3,p)$ for other primes $p$: forms of degree $p-1$ always
+lie in the left kernel of the incidence matrix modulo $p$ (by the argument of Lemma~\ref{lem:sextic}), and the line
+conditions split over the planes through the centre. At least for $p<200$ these forms fill the kernel: Hamada's
+formula \cite{H68} gives the $p$-rank of the point--line incidence matrix of $\PG(3,p)$, and evaluating it we find
+$(p^4-1)/(p-1)-\binom{p+2}{3}$ for every prime $p<200$, which is the number of points minus the dimension of the space of
+forms of degree $p-1$; the direct computation agrees for $p=3,5,7$. We expect this to hold for all primes $p$.
+
+For $x=18$, Gavrilyuk and Matkin \cite[Section~5]{GM18} found that their system of pattern equations has only five
+non-negative integer solutions. Combining these patterns with the local methods of this paper (the profile tables, the
+plane check, and the forms description) is a natural next step towards deciding whether a class with $x=18$ exists.
+
+\subsection*{Acknowledgement and use of AI}
+The computations and a first draft of this paper were produced with the help of Claude (Anthropic), an AI assistant,
+under the author's direction.
+
+\appendix
+%======================================================================
+\section{Tests on cases with known solutions}\label{app:valid}
+
+Each program was tested on cases with known solutions before it was used to exclude anything.
+\begin{itemize}
+\item \emph{Orbit and point-weight models.} They rediscover known classes: for $q=3$ the Drudge class ($x=5$) under an
+element of order $5$; for $q=5$ the classes of parameter $12$ and $13$ under an element of order $31$, parameter $13$ under
+order $13$, and the Gavrilyuk--Metsch class of parameter $10$ under elements of order $3$ and $5$; for $q=7$ the trivial
+classes under orders $7$ and $19$, the Bruen--Drudge class and its complement under a cyclic group of order $25$, the six
+classes of \S\ref{sec:orbit} under type $(3,1)$, and $x=2$ under orders $2$ and $3$.
+\item \emph{Planar model at $(E,\pi)$.} By nauty, the Bruen--Drudge class, $\cL''$ and their complements have automorphisms
+of order $3$ of type $(2,1,1)$, and all six known classes have involutions of type $(2,2)$ and involution homologies. For
+$64$ choices of such an automorphism and of $(E,\pi)$, the model with the actual values of $T,S$ imposed is feasible.
+\item \emph{Type counting and the plane check.} The integer programs are feasible on all cases with known solutions: the
+classes with $x\le2$, the planar solution for $x=18$, $(s,t)=(9,9)$, and the known classes with $x=25$, which have
+involution homologies with $(s,t)=(21,28)$ and $(29,36)$ and their duals. The C plane check agrees with a CP-SAT
+formulation on $1176$ configurations and accepts every actual line and point configuration of the six known classes; the
+combined program is feasible for $x=25$, $(21,28)$.
+\item \emph{Grid model.} It accepts the actual data of the trivial classes and of the six known classes.
+\item \emph{Forms search.} See \S\ref{sec:last}.
+\end{itemize}
+
+%======================================================================
+\section{Independent re-implementations}\label{app:indep}
+
+The following checks were made with a second code base, written from scratch without the programs used for the
+results (supplement, folder \texttt{independent/}); it uses the supplement only to read its data files. It builds $\PG(3,7)$, the collineations and the models itself, and
+where possible uses a different formulation.
+\begin{itemize}
+\item $|\PGL(4,7)|$; the line orbits and fixed lines of all twelve classes of Table~\ref{tab:results}; the rank $316$
+and the fact that the $84$ sextic monomials span the left kernel (Lemma~\ref{lem:sextic}).
+\item The identities \ref{I:line}--\ref{I:star} and Lemma~\ref{lem:pw} on every point, line and flag of six classes built
+from scratch (the empty class, a point-star, a plane, star plus plane, the Bruen--Drudge class and its complement); the
+point characters and the stabiliser order $117600$ of the Bruen--Drudge class (pynauty); its elements of order $7$
+fix $8$ points and $8$ lines, so they have type $(3,1)$.
+\item Table~\ref{tab:results}, orders $5$, $7$, $19$ and the order-$25$ subgroup: an orbit model based on \eqref{eq:meet}
+with point counts, plane counts and \ref{I:pencil} at every flag reproduces every entry. All ``none'' entries are
+infeasible (the slowest, type $(4)$ with $x=21$, in $1061$\,s), a class with $x=25$ is found and verified for type
+$(3,1)$ and for the order-$25$ subgroup (which contains elements of order $5$).
+\item The numbers of $\PGL(3,7)$-orbits on $k$-subsets of $\PG(2,7)$ for $k\le12$ (canonical augmentation with pynauty).
+\item The number $804$ of \S\ref{sec:order3} (Burnside's lemma).
+\item Hamada's formula for the $p$-rank of the point--line incidence matrix of $\PG(3,p)$, checked against direct
+computation for $p=3,5,7$ and evaluated for all primes $p<200$ (Section~9).
+\item The eight case-split models of \S\ref{sec:last}, exported from CP-SAT and translated to SCIP (the translation is
+part of the second code base; the models themselves are those of the combined program), with a positive control.
+\item Completeness of the forms search on $x=25$ (\S\ref{sec:valid25}): decoding of the solutions, stabilisers and
+involution homologies of the known classes and their duals, and the comparison up to collineation.
+\end{itemize}
+
+%======================================================================
+\section{Computational details}\label{sec:comp}
+
+All computations ran on a cloud machine with two cores (Intel Xeon, 2.1\,GHz) and $7$\,GB of memory, with Python~3.13,
+OR-Tools~9.15 (CP-SAT, and SCIP through its MIP wrapper), HiGHS, pynauty~2.8.8 and gcc~13.3. Running times: orders
+$5,7,19$ seconds per case (one case $66$\,s); the type $(2,1,1)$ assignments about $150$\,s per parameter; the grid model
+$4$\,s; type counting seconds per pair; the orbit lists about an hour; the local tables $\Phi$ about
+$4$ minutes per pair; the forms search about $2$ hours. The supplementary material contains the source code, the logs of
+all runs quoted, the seeds and the scripts that rebuild the tables, a file \texttt{CLAIMS.md} that links every claim in
+this paper to the program and log supporting it, and a short script that reruns the quick checks.
+
+\begin{thebibliography}{99}
+\bibitem{AK92} E.~F.~Assmus, Jr., J.~D.~Key, \emph{Designs and their Codes}, Cambridge Tracts in Mathematics 103,
+Cambridge University Press, 1992.
+\bibitem{scip} S.~Bolusani et al., The SCIP Optimization Suite 9.0, arXiv:2402.17702 (2024); version 10.0 was used.
+\bibitem{BD99} A.~A.~Bruen, K.~Drudge, The construction of Cameron--Liebler line classes in $\PG(3,q)$,
+\emph{Finite Fields Appl.} 5 (1999) 35--45.
+\bibitem{CL82} P.~J.~Cameron, R.~A.~Liebler, Tactical decompositions and orbits of projective groups,
+\emph{Linear Algebra Appl.} 46 (1982) 91--102.
+\bibitem{CP19} A.~Cossidente, F.~Pavese, New Cameron--Liebler line classes with parameter $\frac{q^2+1}{2}$,
+\emph{J. Algebraic Combin.} 49 (2019) 193--208; arXiv:1707.01878.
+\bibitem{DDMR16} J.~De~Beule, J.~Demeyer, K.~Metsch, M.~Rodgers, A new family of tight sets in $\mathcal Q^+(5,q)$,
+\emph{Des. Codes Cryptogr.} 78 (2016) 655--678; arXiv:1409.5634.
+\bibitem{D99} K.~Drudge, On a conjecture of Cameron and Liebler, \emph{European J. Combin.} 20 (1999) 263--269.
+\bibitem{FMX15} T.~Feng, K.~Momihara, Q.~Xiang, Cameron--Liebler line classes with parameter $x=\frac{q^2-1}{2}$,
+\emph{J. Combin. Theory Ser. A} 133 (2015) 307--338.
+\bibitem{FMRXZ21} T.~Feng, K.~Momihara, M.~Rodgers, Q.~Xiang, H.~Zou, Cameron--Liebler line classes with parameter
+$x=\frac{(q+1)^2}{3}$, \emph{Adv. Math.} 385 (2021) 107780; arXiv:2006.14206.
+\bibitem{GM14} A.~L.~Gavrilyuk, K.~Metsch, A modular equality for Cameron--Liebler line classes,
+\emph{J. Combin. Theory Ser. A} 127 (2014) 224--242.
+\bibitem{GM18} A.~L.~Gavrilyuk, I.~Matkin, Cameron--Liebler line classes in $\PG(3,5)$, \emph{J. Combin. Des.} 26 (2018);
+doi:10.1002/jcd.21625; arXiv:1803.10442.
+\bibitem{GMo14} A.~L.~Gavrilyuk, I.~Yu.~Mogilnykh, Cameron--Liebler line classes in $\PG(n,4)$,
+\emph{Des. Codes Cryptogr.} 73 (2014) 969--982.
+\bibitem{GMP18} A.~L.~Gavrilyuk, I.~Matkin, T.~Penttila, Derivation of Cameron--Liebler line classes,
+\emph{Des. Codes Cryptogr.} 86 (2018) 231--236.
+\bibitem{GP05} P.~Govaerts, T.~Penttila, Cameron--Liebler line classes in $\PG(3,4)$, \emph{Bull. Belg. Math. Soc. Simon
+Stevin} 12 (2005) 793--804.
+\bibitem{H68} N.~Hamada, The rank of the incidence matrix of points and $d$-flats in finite geometries,
+\emph{J. Sci. Hiroshima Univ. Ser. A-I Math.} 32 (1968) 381--396.
+\bibitem{I24} F.~Ihringer, A survey of Cameron--Liebler sets and low degree Boolean functions in Grassmann graphs,
+arXiv:2411.16288.
+\bibitem{nauty} B.~D.~McKay, A.~Piperno, Practical graph isomorphism, II, \emph{J. Symbolic Comput.} 60 (2014) 94--112.
+\bibitem{M14} K.~Metsch, An improved bound on the existence of Cameron--Liebler line classes,
+\emph{J. Combin. Theory Ser. A} 121 (2014) 89--93.
+\bibitem{P91} T.~Penttila, Cameron--Liebler line classes in $\PG(3,q)$, \emph{Geom. Dedicata} 37 (1991) 245--252.
+\bibitem{ortools} L.~Perron, F.~Didier, CP-SAT, OR-Tools v9.15, Google, \url{https://developers.google.com/optimization}.
+\bibitem{R13} M.~Rodgers, Cameron--Liebler line classes, \emph{Des. Codes Cryptogr.} 68 (2013) 33--37; arXiv:2006.16352.
+\end{thebibliography}
+\end{document}
