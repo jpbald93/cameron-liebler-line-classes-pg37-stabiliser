@@ -74,7 +74,6 @@ theorem pattern_identity (t : Fin 8 → Fin 8 → ℚ) (a b : Fin 8 → ℚ)
     (∑ i, (∑ j, t i j) ^ 2) + (∑ j, (∑ i, t i j) ^ 2)
       = 8 * (∑ i, ∑ j, (t i j) ^ 2) + (∑ i, ∑ j, t i j) ^ 2 / 8 := by
   simp only [Fin.sum_univ_eight, ht]
-  norm_num
   ring
 
 end Cfg

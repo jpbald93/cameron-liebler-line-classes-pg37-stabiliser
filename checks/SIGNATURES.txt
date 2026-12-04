@@ -1,0 +1,53 @@
+theorem card_star : (P : c.P) : (c.star P).card = 57
+
+theorem card_linePts : (ℓ : c.L) : (c.linePts ℓ).card = 8
+
+theorem line_unique : {P : c.P} {ℓ ℓ' : c.L} (hℓ : ℓ ∈ S.lines) (hℓ' : ℓ' ∈ S.lines) (hP : c.inc P ℓ) (hP' : c.inc P ℓ') : ℓ = ℓ'
+
+theorem biUnion_linePts : : S.lines.biUnion c.linePts = univ
+
+theorem spread_meet : (S : c.Spread) (χ : c.L → R) (w : c.P → R) (x : R) (hχ : ∀ ℓ, χ ℓ = (c.linePts ℓ).sum w) (hw : (Finset.univ : Finset c.P).sum w = x) : S.lines.sum χ = x
+
+theorem sum_linePts_eq : (w : c.P → R) (ℓ : c.L) : (c.linePts ℓ).sum w = (Finset.univ : Finset c.P).sum (fun P => if c.inc P ℓ then w P else 0)
+
+theorem class_card : (χ : c.L → R) (w : c.P → R) (hχ : ∀ ℓ, χ ℓ = (c.linePts ℓ).sum w) : (Finset.univ : Finset c.L).sum χ = 57 * (Finset.univ : Finset c.P).sum w
+
+theorem star_sum_swap : (w : c.P → R) (P : c.P) : (c.star P).sum (fun ℓ => (c.linePts ℓ).sum w) = 56 * w P + (Finset.univ : Finset c.P).sum w
+
+theorem pointWeight_criterion : (x : ℚ) (n : c.P → ℚ) (hcard : (Finset.univ : Finset c.P).sum n = 456 * x) (hline : ∀ ℓ, (c.linePts ℓ).sum n = 8 * x ∨ (c.linePts ℓ).sum n = 8 * x + 56) : ∃ χ : c.L → ℚ, (∀ ℓ, χ ℓ = 0 ∨ χ ℓ = 1) ∧ (∀ S : c.Spread, S.lines.sum χ = x) ∧ (∀ P, (c.star P).sum χ = n P)
+
+theorem sextic_count : : (Finset.univ.filter (fun m : Fin 4 → Fin 7 => (∑ i, (m i : ℕ)) = 6)).card = 84
+
+theorem kernel_dim : : 400 - 316 = 84
+
+theorem ternary_deg6 : : (Finset.univ.filter (fun m : Fin 3 → Fin 7 => (∑ i, (m i : ℕ)) = 6)).card = 28
+
+theorem ternary_deg4 : : (Finset.univ.filter (fun m : Fin 3 → Fin 7 => (∑ i, (m i : ℕ)) = 4)).card = 15
+
+theorem ternary_deg2 : : (Finset.univ.filter (fun m : Fin 3 → Fin 7 => (∑ i, (m i : ℕ)) = 2)).card = 6
+
+theorem ternary_total : : 28 + 15 + 6 = 49
+
+theorem sum_pow_seven : (k : ℕ) (hk : k < 6) : ((Finset.univ : Finset (ZMod 7)).sum (fun a => a ^ k)) = 0
+
+theorem sum_pow_six : : ((Finset.univ : Finset (ZMod 7)).sum (fun a => a ^ 6)) = -1
+
+theorem n_congruent_mod_eight : (D : PlaneData c) (hcommon : ∀ P Q, ∃ π, D.bel P π ∧ D.bel Q π) : ∀ P Q, (8 : ℤ) ∣ D.nw Q - D.nw P
+
+theorem star_identity : {I : Type*} [Fintype I] (k : I → ℤ) (n x : ℤ) (hcard : Fintype.card I = 57) (hsum : (∑ π, k π) = 8 * n) (hsq : (∑ π, (k π) ^ 2) = n ^ 2 + 7 * n) : (∑ π, (x + 8 * k π - n) ^ 2) = -7 * n ^ 2 + (448 + 14 * x) * n + 57 * x ^ 2
+
+theorem pattern_identity : (t : Fin 8 → Fin 8 → ℚ) (a b : Fin 8 → ℚ) (ht : ∀ i j, t i j = a i + b j) : (∑ i, (∑ j, t i j) ^ 2) + (∑ j, (∑ i, t i j) ^ 2) = 8 * (∑ i, ∑ j, (t i j) ^ 2) + (∑ i, ∑ j, t i j) ^ 2 / 8
+
+theorem stabiliser_compl : {G X : Type*} [Group G] [MulAction G X] (L : Set X) : MulAction.stabilizer G (Lᶜ) = MulAction.stabilizer G L
+
+theorem stabiliser_trivial_of_prime_free : {G X : Type*} [Group G] [Fintype G] [MulAction G X] (L : X) (hG : Fintype.card G = 2 ^ 10 * 3 ^ 4 * 5 ^ 2 * 7 ^ 6 * 19) (hprime : ∀ (g : G), g ≠ 1 → ∀ p : ℕ, p.Prime → orderOf g = p → (p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 19) → g • L ≠ L) : MulAction.stabilizer G L = ⊥
+
+theorem fixed_line_congruence : (x f p k : ℕ) (h : 57 * x = f + p * k) : 57 * x ≡ f [MOD p]
+
+theorem five_dvd_of_dvd : (x : ℕ) (h : 5 ∣ 57 * x) : 5 ∣ x
+
+theorem type4_excludes : (x : ZMod 7) (h : (57 : ZMod 7) * x = 0 ∨ (57 : ZMod 7) * x = 1) : x = 0 ∨ x = 1
+
+theorem pgl_order : : 7 ^ 6 * 48 * 342 * 2400 = 2 ^ 10 * 3 ^ 4 * 5 ^ 2 * 7 ^ 6 * 19
+
+theorem prime_dvd_pgl_order : (p : ℕ) (hp : p.Prime) (h : p ∣ 2 ^ 10 * 3 ^ 4 * 5 ^ 2 * 7 ^ 6 * 19) : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 19
